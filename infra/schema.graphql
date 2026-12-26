@@ -1,0 +1,8 @@
+type Query {
+  me: Me!
+}
+
+type Me {
+  sub: String!
+  name: String
+}
