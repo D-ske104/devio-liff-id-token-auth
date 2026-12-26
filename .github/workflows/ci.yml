@@ -22,3 +22,30 @@ jobs:
         with:
           cache: true
       - run: pnpm build
+
+  # npm のマイナーとパッチの更新だけを、build の成功後に自動でマージする
+  dependabot-auto-merge:
+    needs: build
+    # actor も見て、Dependabot のブランチに人がコミットを足した場合は対象から外す
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: dependabot/fetch-metadata@v3.1.0
+        id: metadata
+      - if: >-
+          steps.metadata.outputs.package-ecosystem == 'npm_and_yarn' &&
+          (steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch')
+        # --auto は必須チェックの設定がないと CI を待たずにマージするため、needs で build を待つ
+        run: gh pr merge "$PR_URL" --merge --match-head-commit "$HEAD_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
