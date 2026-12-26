@@ -26,7 +26,11 @@ jobs:
   # npm のマイナーとパッチの更新だけを、build の成功後に自動でマージする
   dependabot-auto-merge:
     needs: build
-    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    # actor も見て、Dependabot のブランチに人がコミットを足した場合は対象から外す
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.actor == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
