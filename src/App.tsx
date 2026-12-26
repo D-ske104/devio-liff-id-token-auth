@@ -18,7 +18,7 @@ function App() {
         setMessage("LIFF init failed.");
         setError(`${e}`);
       });
-  });
+  }, []);
 
   return (
     <div className="App">
