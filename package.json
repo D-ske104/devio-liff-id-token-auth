@@ -16,6 +16,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:tunnel": "node --env-file=.env tunnel/run.ts",
     "build": "tsc && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview",
     "cdk": "cdk",
